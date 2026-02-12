@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import React, { useState } from "react";
 import "./Chat.css";
 
@@ -15,7 +16,7 @@ const Chat: React.FC = () => {
   /* ✅ Function to send message */
   const sendMessage = async (): Promise<void> => {
     if (!input.trim()) return;
-
+    console.log("API URL:", import.meta.env.VITE_API_URL);
     // Add user message
     const newMessages: ChatMessage[] = [
       ...messages,
@@ -27,7 +28,7 @@ const Chat: React.FC = () => {
 
     try {
       // Call NestJS backend
-      const res = await fetch("http://localhost:3000/chat", {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
