@@ -1,0 +1,87 @@
+import React, { useState } from "react";
+import "./Chat.css";
+
+/* ✅ Type for each message */
+type ChatMessage = {
+  role: "user" | "bot";
+  text: string;
+};
+
+const Chat: React.FC = () => {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+
+  /* ✅ Function to send message */
+  const sendMessage = async (): Promise<void> => {
+    if (!input.trim()) return;
+
+    // Add user message
+    const newMessages: ChatMessage[] = [
+      ...messages,
+      { role: "user", text: input },
+    ];
+
+    setMessages(newMessages);
+    setLoading(true);
+
+    try {
+      // Call NestJS backend
+      const res = await fetch("http://localhost:3000/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ message: input }),
+      });
+
+      const data: { reply: string } = await res.json();
+
+      // Add bot reply
+      setMessages([...newMessages, { role: "bot", text: data.reply }]);
+    } catch (error) {
+      setMessages([
+        ...newMessages,
+        { role: "bot", text: "⚠️ Error connecting to server." },
+      ]);
+    }
+
+    setLoading(false);
+    setInput("");
+  };
+
+  return (
+    <div className="chat-container">
+      <h2 className="title">Raj AI Chatbot 🤖</h2>
+
+      {/* Chat Messages */}
+      <div className="chat-box">
+        {messages.map((msg, index) => (
+          <div key={index} className={`message ${msg.role}`}>
+            {msg.text}
+          </div>
+        ))}
+
+        {/* Typing Indicator */}
+        {loading && (
+          <div className="message bot typing">ChatBot is typing...</div>
+        )}
+      </div>
+
+      {/* Input Section */}
+      <div className="input-area">
+        <input
+          value={input}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            setInput(e.target.value)
+          }
+          placeholder="Type your message..."
+        />
+
+        <button onClick={sendMessage}>Send</button>
+      </div>
+    </div>
+  );
+};
+
+export default Chat;
