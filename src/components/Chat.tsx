@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import "./Chat.css";
 
 /* ✅ Type for each message */
@@ -12,6 +12,7 @@ const Chat: React.FC = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   /* ✅ Function to send message */
   const sendMessage = async (): Promise<void> => {
@@ -73,11 +74,21 @@ const Chat: React.FC = () => {
       {/* Input Section */}
       <div className="input-area">
         <input
+          ref={inputRef}
           value={input}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-            setInput(e.target.value)
-          }
+          onChange={(e) => setInput(e.target.value)}
           placeholder="Type your message..."
+          onFocus={() => {
+            setTimeout(() => {
+              inputRef.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "center",
+              });
+            }, 300);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") sendMessage();
+          }}
         />
 
         <button onClick={sendMessage} disabled={loading}>
