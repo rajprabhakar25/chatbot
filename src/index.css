@@ -1,5 +1,21 @@
-body {
+/* ✅ Global Reset */
+* {
   margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ✅ Body Setup */
+body {
   font-family: Arial, sans-serif;
   background: #f4f4f4;
+}
+
+/* ✅ Root should fill screen */
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
 }

@@ -25,6 +25,7 @@ const Chat: React.FC = () => {
 
     setMessages(newMessages);
     setLoading(true);
+    setInput("");
 
     try {
       // Call NestJS backend
@@ -79,7 +80,9 @@ const Chat: React.FC = () => {
           placeholder="Type your message..."
         />
 
-        <button onClick={sendMessage}>Send</button>
+        <button onClick={sendMessage} disabled={loading}>
+          Send
+        </button>
       </div>
     </div>
   );
